@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>露出帖（Roshutsu-chō）— 絞り・シャッター・ISOの帖</title>
+<meta name="description" content="絞り・シャッター速度・ISOを回して、背景ぼけ・動きの止まり方・ノイズ・明るさが変わるファインダーで露出を覚える帖。注文8件と撮影の棚つき。">
+<meta name="theme-color" content="#171512">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%23171512'/%3E%3Ccircle cx='50' cy='50' r='18' fill='%23e8a33d'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#171512;--surface:#221e19;--surface2:#2b261f;--ink:#f4ead8;--muted:#c9bda6;--amber:#e8a33d;--teal:#7fc8bc;--red:#e07856;--line:#453c30;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.6}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--amber);color:#171512;padding:12px 16px;min-height:48px}
+.skip:focus{left:8px;top:8px;z-index:9}
+.wrap{max-width:1060px;margin:0 auto;padding:20px 16px 64px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px}
+h1{font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;font-size:clamp(30px,6vw,46px);margin:0;letter-spacing:.04em}
+h1 .en{display:block;font-size:12px;letter-spacing:.32em;color:var(--amber);font-family:system-ui,sans-serif}
+.lede{color:var(--muted);margin:6px 0 0;max-width:620px}
+.rank{text-align:right;color:var(--muted);font-size:14px}
+.rank b{color:var(--amber);font-size:20px}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-top:18px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.panel h2{font-size:17px;margin:0 0 10px;font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;letter-spacing:.06em}
+.finder{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/10;background:#87b5d6;border:6px solid #0d0b09}
+.finder svg{display:block;width:100%;height:100%}
+.thirds{position:absolute;inset:0;pointer-events:none;background:
+ linear-gradient(to right,transparent calc(33.3% - 1px),rgba(255,255,255,.35) 33.3%,transparent calc(33.3% + 1px)),
+ linear-gradient(to right,transparent calc(66.6% - 1px),rgba(255,255,255,.35) 66.6%,transparent calc(66.6% + 1px)),
+ linear-gradient(to bottom,transparent calc(33.3% - 1px),rgba(255,255,255,.35) 33.3%,transparent calc(33.3% + 1px)),
+ linear-gradient(to bottom,transparent calc(66.6% - 1px),rgba(255,255,255,.35) 66.6%,transparent calc(66.6% + 1px))}
+.noise{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:overlay}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .35s ease-out}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.flash.go{animation:none}}
+.hud{position:absolute;left:10px;right:10px;bottom:8px;display:flex;justify-content:space-between;gap:8px;color:#fff;font-variant-numeric:tabular-nums;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.8);pointer-events:none}
+.meter{margin-top:12px}
+.meterbar{position:relative;height:14px;border-radius:7px;background:linear-gradient(to right,#3a5a8c,#7fc8bc 38%,#e8a33d 50%,#e07856 62%,#8c3a2a)}
+.needle{position:absolute;top:-4px;width:4px;height:22px;background:#fff;border-radius:2px;transform:translateX(-50%);transition:left .18s ease-out}
+.meterlabels{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.verdict{font-size:16px;margin:8px 0 0}
+.verdict b{color:var(--amber)}
+.controls{display:grid;gap:10px;margin-top:14px}
+.ctrl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px}
+.ctrl .name{font-weight:700}
+.ctrl .desc{display:block;color:var(--muted);font-size:13px;font-weight:400}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;cursor:pointer}
+.stepper button:disabled{opacity:.35;cursor:default}
+.stepper .val{min-width:86px;text-align:center;font-size:19px;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button.act{min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);cursor:pointer;font-size:15px}
+button.act.primary{background:var(--amber);color:#171512;border-color:var(--amber);font-weight:700}
+button.act[aria-pressed="true"]{background:var(--teal);color:#10201c;border-color:var(--teal);font-weight:700}
+button.act:disabled{opacity:.4;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--amber);color:#171512;border-color:var(--amber);font-weight:700}
+.order{width:100%;text-align:left;background:var(--surface2);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px 14px;min-height:48px;cursor:pointer;margin-bottom:8px}
+.order[aria-pressed="true"]{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+.order:disabled{opacity:.45;cursor:default}
+.order .t{font-weight:700}
+.order .d{display:block;color:var(--muted);font-size:13px}
+.order .stars{color:var(--amber);float:right}
+.msg{min-height:1.6em;color:var(--teal)}
+.shelfitem{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;font-variant-numeric:tabular-nums}
+.shelfitem button{min-height:48px;min-width:48px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;padding:6px 12px}
+.empty{color:var(--muted)}
+footer{margin-top:26px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<div class="wrap">
+<header>
+  <div>
+    <h1><span class="en">ROSHUTSU-CHO — EXPOSURE NOTEBOOK</span>露出帖</h1>
+    <p class="lede">絞り・シャッター・ISOの3つのダイヤルで、背景ぼけと動きとノイズと明るさが同時に変わります。注文どおりの一枚を撮って、露出の勘を育てる帖です。</p>
+  </div>
+  <div class="rank" id="rankBox" aria-live="polite"></div>
+</header>
+<main id="main" class="grid">
+<section class="panel" aria-labelledby="finderTitle">
+  <h2 id="finderTitle">ファインダー</h2>
+  <div class="chips" id="sceneChips" role="group" aria-label="場面"></div>
+  <div class="finder" id="finder" style="margin-top:12px">
+    <svg id="sceneSvg" viewBox="0 0 640 400" role="img" aria-label="自転車の人が横切る風景">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop id="skyTop" offset="0" stop-color="#6fa8cf"/><stop id="skyBot" offset="1" stop-color="#dcebf2"/>
+        </linearGradient>
+      </defs>
+      <rect width="640" height="400" fill="url(#sky)"/>
+      <g id="bgLayer">
+        <circle id="sunMoon" cx="520" cy="70" r="34" fill="#f7d774"/>
+        <path d="M0 250 L140 130 L260 250 Z" fill="#5d7d5a"/>
+        <path d="M180 250 L340 105 L500 250 Z" fill="#47634c"/>
+        <path d="M420 250 L540 150 L640 250 Z" fill="#5d7d5a"/>
+        <g fill="#33473a"><path d="M70 250 l16-52 16 52Z"/><path d="M560 250 l16-58 16 58Z"/><path d="M110 250 l13-42 13 42Z"/></g>
+      </g>
+      <rect y="250" width="640" height="150" fill="#8a9a5b"/>
+      <rect y="300" width="640" height="52" fill="#6b6259"/>
+      <g stroke="#f4ead8" stroke-width="5" stroke-dasharray="34 26"><line x1="0" y1="326" x2="640" y2="326"/></g>
+      <g id="ghost1" opacity="0"></g><g id="ghost2" opacity="0"></g>
+      <g id="rider">
+        <circle cx="270" cy="322" r="30" fill="none" stroke="#222" stroke-width="6"/>
+        <circle cx="370" cy="322" r="30" fill="none" stroke="#222" stroke-width="6"/>
+        <path d="M270 322 L315 268 L370 322 L300 322 L330 268" fill="none" stroke="#b3402e" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M315 262 L345 222 L372 258" fill="none" stroke="#274156" stroke-width="11" stroke-linecap="round"/>
+        <path d="M345 222 L318 252" fill="none" stroke="#274156" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="352" cy="205" r="16" fill="#e8b48c"/>
+        <path d="M334 200 a18 14 0 0 1 36 0 Z" fill="#e8a33d"/>
+      </g>
+      <g id="fgLayer" fill="#2e4634"><path d="M18 400 l22-96 22 96Z"/><path d="M586 400 l20-84 20 84Z"/></g>
+    </svg>
+    <svg class="noise" id="noise" aria-hidden="true"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/></filter><rect width="100%" height="100%" filter="url(#nz)"/></svg>
+    <div class="thirds"></div><div class="flash" id="flash"></div>
+    <div class="hud"><span id="hudLeft"></span><span id="hudRight"></span></div>
+  </div>
+  <div class="meter" aria-label="露出計">
+    <div class="meterbar"><div class="needle" id="needle"></div></div>
+    <div class="meterlabels"><span>暗い −3</span><span>適正 0</span><span>+3 明るい</span></div>
+  </div>
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+  <div class="controls" id="controls"></div>
+  <div class="row">
+    <button class="act primary" id="shutterBtn" type="button">シャッターを切る</button>
+    <button class="act" id="ndBtn" type="button" aria-pressed="false">ND8フィルター（−3段）</button>
+    <button class="act" id="hintBtn" type="button">手がかり</button>
+    <button class="act" id="saveBtn" type="button">棚にしまう</button>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+</section>
+<div>
+<section class="panel" aria-labelledby="orderTitle">
+  <h2 id="orderTitle">注文帖</h2>
+  <div id="orders"></div>
+  <p class="empty" id="todayLine"></p>
+</section>
+<section class="panel" aria-labelledby="shelfTitle" style="margin-top:18px">
+  <h2 id="shelfTitle">撮影の棚</h2>
+  <div id="shelf"></div>
+  <div class="row"><button class="act" id="resetBtn" type="button">記録を消す</button></div>
+</section>
+</div>
+</main>
+<footer>
+  <p>露出の目安はEV（ISO100換算）で計算しています。場面の明るさは昼の広場EV15、曇りEV12、夕方EV9、室内EV7、夜の街EV5、滝の昼EV13、星空EV0。実際の撮影では被写体の反射率で前後します。</p>
+  <p><a href="https://studysaltmuse.github.io/">Museの工房へ戻る</a></p>
+</footer>
+</div>
+<script src="https://studysaltmuse.github.io/rating.js" defer></script>
+<script>
+"use strict";
+const APERTURES=[1.4,1.8,2,2.8,4,5.6,8,11,16];
+const SHUTTERS=[4000,2000,1000,500,250,125,60,30,15,8,4,2,1,0.5,0.25]; // denominator; <1 means seconds=1/x? handled below
+const ISOS=[100,200,400,800,1600,3200,6400];
+const SCENES=[
+ {id:"day",name:"昼の広場",ev:15,sky:["#6fa8cf","#dcebf2"],sun:"#f7d774"},
+ {id:"cloud",name:"曇りの丘",ev:12,sky:["#9db3ba","#e3e8e4"],sun:"#e8e4d2"},
+ {id:"evening",name:"夕方の道",ev:9,sky:["#e08a4e","#f2c48d"],sun:"#e8642e"},
+ {id:"room",name:"室内の窓辺",ev:7,sky:["#c9a877","#e8dcc4"],sun:"#f2e2b8"},
+ {id:"night",name:"夜の街",ev:5,sky:["#232c4a","#4a5878"],sun:"#e8ecf2"},
+ {id:"falls",name:"滝の昼",ev:13,sky:["#7fb8a8","#dff0e8"],sun:"#f7d774"},
+ {id:"stars",name:"星空",ev:0,sky:["#0d1226","#26304f"],sun:"#e8ecf2"}
+];
+function shutterSeconds(i){const v=SHUTTERS[i];return v>=1?1/v:1/v;}
+function shutterLabel(i){const v=SHUTTERS[i];return v>1?("1/"+v):(String(1/v)+"″");}
+const ORDERS=[
+ {id:"portrait",scene:"day",title:"昼のポートレート",desc:"背景をぼかして（f/2.8以下）適正露出で",unlock:0,check:s=>s.ap<=2.8,need:"絞りをf/2.8以下に開ける"},
+ {id:"freeze",scene:"day",title:"自転車を止める",desc:"1/1000秒以上で動きを止めて適正露出で",unlock:0,check:s=>s.sh<=2,need:"シャッターを1/1000秒以上に速くする"},
+ {id:"landscape",scene:"cloud",title:"丘の全景",desc:"f/11以上に絞って手前から奥まで、適正露出で",unlock:0,check:s=>s.ap>=11,need:"絞りをf/11以上に絞る"},
+ {id:"panning",scene:"evening",title:"夕方の流し撮り",desc:"1/30秒以下で背景を流して適正露出で",unlock:0,check:s=>s.sh>=7,need:"シャッターを1/30秒以下に遅くする"},
+ {id:"room",scene:"room",title:"室内でノイズ少なめ",desc:"ISO800以下・f/2以下で適正露出に",unlock:2,check:s=>s.iso<=800&&s.ap<=2,need:"ISO800以下かつf/2以下にする"},
+ {id:"night",scene:"night",title:"夜の手持ち",desc:"1/60秒以上・ISO1600以下で適正露出に",unlock:2,check:s=>s.sh<=6&&s.iso<=1600,need:"1/60秒以上かつISO1600以下にする"},
+ {id:"falls",scene:"falls",title:"滝を糸のように",desc:"ND8を付けて1/4秒以下、適正露出で",unlock:4,check:s=>s.nd&&s.sh>=10,need:"ND8を付けてシャッターを1/4秒以下にする"},
+ {id:"stars",scene:"stars",title:"星空を写す",desc:"1秒以上・f/2.8以下・ISO800以上で適正露出に",unlock:6,check:s=>s.sh>=12&&s.ap<=2.8&&s.iso>=800,need:"1秒以上、f/2.8以下、ISO800以上にする"}
+];
+const KEY="roshutsu-cho-v1";
+let state={apI:5,shI:5,isoI:0,nd:false,scene:"day",order:"portrait",stars:{},shelf:[],todayDone:"",streak:0,lastDay:""};
+function sanitize(raw){
+  const s={apI:5,shI:5,isoI:0,nd:false,scene:"day",order:"portrait",stars:{},shelf:[],todayDone:"",streak:0,lastDay:""};
+  if(!raw||typeof raw!=="object")return s;
+  const clampI=(v,max,d)=>Number.isInteger(v)?Math.min(max,Math.max(0,v)):d;
+  s.apI=clampI(raw.apI,APERTURES.length-1,5);s.shI=clampI(raw.shI,SHUTTERS.length-1,5);s.isoI=clampI(raw.isoI,ISOS.length-1,0);
+  s.nd=raw.nd===true;
+  if(SCENES.some(x=>x.id===raw.scene))s.scene=raw.scene;
+  if(ORDERS.some(x=>x.id===raw.order))s.order=raw.order;
+  if(raw.stars&&typeof raw.stars==="object")for(const o of ORDERS){const v=raw.stars[o.id];if(Number.isInteger(v)&&v>=0&&v<=3)s.stars[o.id]=v;}
+  if(Array.isArray(raw.shelf))s.shelf=raw.shelf.filter(x=>x&&typeof x==="object"&&SCENES.some(sc=>sc.id===x.scene)).slice(0,12).map(x=>({scene:x.scene,apI:clampI(x.apI,APERTURES.length-1,5),shI:clampI(x.shI,SHUTTERS.length-1,5),isoI:clampI(x.isoI,ISOS.length-1,0),nd:x.nd===true}));
+  if(typeof raw.todayDone==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(raw.todayDone))s.todayDone=raw.todayDone;
+  if(typeof raw.lastDay==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(raw.lastDay))s.lastDay=raw.lastDay;
+  if(Number.isInteger(raw.streak)&&raw.streak>=0&&raw.streak<=9999)s.streak=raw.streak;
+  return s;
+}
+try{state=sanitize(JSON.parse(localStorage.getItem(KEY)||"null"));}catch(e){state=sanitize(null);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true;}catch(e){return false;}}
+const $=id=>document.getElementById(id);
+function settings(){return{ap:APERTURES[state.apI],sh:state.shI,iso:ISOS[state.isoI],nd:state.nd};}
+function deviation(){
+  const scene=SCENES.find(x=>x.id===state.scene);
+  const eff=Math.log2(Math.pow(APERTURES[state.apI],2)/shutterSeconds(state.shI))-Math.log2(ISOS[state.isoI]/100)+(state.nd?3:0);
+  return scene.ev-eff; // positive = overexposed
+}
+function clearedCount(){return ORDERS.filter(o=>(state.stars[o.id]||0)>0).length;}
+function totalStars(){return ORDERS.reduce((a,o)=>a+(state.stars[o.id]||0),0);}
+function rank(){const c=clearedCount(),st=totalStars();
+  if(c>=8&&st>=20)return"露出の主";if(c>=8)return"一人前の写真家";if(c>=6)return"夜も撮れる人";if(c>=4)return"ダイヤル回し";if(c>=2)return"見習い";return"カメラを手にしたばかり";}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function todayOrder(){const t=todayStr();let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return ORDERS[h%ORDERS.length];}
+const CONTROLS=[
+ {key:"apI",name:"絞り",desc:"開けるほど背景がぼける",label:()=>"f/"+APERTURES[state.apI],max:APERTURES.length-1},
+ {key:"shI",name:"シャッター",desc:"遅いほど動きが流れる",label:()=>shutterLabel(state.shI),max:SHUTTERS.length-1},
+ {key:"isoI",name:"ISO感度",desc:"上げるほどノイズが増える",label:()=>"ISO "+ISOS[state.isoI],max:ISOS.length-1}
+];
+function buildControls(){
+  $("controls").innerHTML=CONTROLS.map((c,i)=>
+   '<div class="ctrl"><div><span class="name">'+c.name+'</span><span class="desc">'+c.desc+'</span></div>'+
+   '<div class="stepper"><button type="button" data-ctrl="'+i+'" data-dir="-1" aria-label="'+c.name+'を下げる">−</button>'+
+   '<span class="val" id="val'+i+'"></span>'+
+   '<button type="button" data-ctrl="'+i+'" data-dir="1" aria-label="'+c.name+'を上げる">＋</button></div></div>').join("");
+  document.querySelectorAll("[data-ctrl]").forEach(b=>b.addEventListener("click",()=>{
+    const c=CONTROLS[Number(b.dataset.ctrl)];const dir=Number(b.dataset.dir);
+    state[c.key]=Math.min(c.max,Math.max(0,state[c.key]+dir));save();render();
+  }));
+}
+function render(){
+  const scene=SCENES.find(x=>x.id===state.scene),dev=deviation(),s=settings();
+  $("sceneChips").innerHTML=SCENES.map(x=>'<button type="button" class="chip" data-scene="'+x.id+'" aria-pressed="'+(x.id===state.scene)+'">'+x.name+" EV"+x.ev+"</button>").join("");
+  document.querySelectorAll("[data-scene]").forEach(b=>b.addEventListener("click",()=>{state.scene=b.dataset.scene;save();render();}));
+  $("skyTop").setAttribute("stop-color",scene.sky[0]);$("skyBot").setAttribute("stop-color",scene.sky[1]);
+  $("sunMoon").setAttribute("fill",scene.sun);
+  const blur=Math.max(0,(8-state.apI))*0.9;
+  $("bgLayer").style.filter="blur("+blur.toFixed(1)+"px)";
+  $("fgLayer").style.filter="blur("+(blur*0.7).toFixed(1)+"px)";
+  const ghost=state.shI>=7?Math.min(0.55,(state.shI-6)*0.09):0;
+  const rider=$("rider").outerHTML;
+  for(const [id,dx,op] of [["ghost1",-46,ghost],["ghost2",-92,ghost*0.6]]){
+    const g=$(id);g.innerHTML=rider.replace('id="rider"','');g.setAttribute("transform","translate("+dx+",0)");g.setAttribute("opacity",op.toFixed(2));
+  }
+  $("noise").style.opacity=(state.isoI*0.09).toFixed(2);
+  const bright=Math.min(1.9,Math.max(0.35,Math.pow(2,dev*0.55)));
+  $("sceneSvg").style.filter="brightness("+bright.toFixed(2)+")";
+  $("hudLeft").textContent=scene.name+" EV"+scene.ev;
+  $("hudRight").textContent="f/"+s.ap+" ・ "+shutterLabel(state.shI)+" ・ ISO"+s.iso+(state.nd?" ・ ND8":"");
+  const pos=Math.min(100,Math.max(0,50+dev/3*50));
+  $("needle").style.left=pos+"%";
+  const abs=Math.abs(dev);
+  $("verdict").innerHTML=abs<=0.5?"<b>適正露出</b>（ずれ "+dev.toFixed(1)+"段）":
+    dev>0?"<b>"+dev.toFixed(1)+"段 明るすぎ</b> — 絞る・速くする・ISOを下げる":
+          "<b>"+abs.toFixed(1)+"段 暗すぎ</b> — 開ける・遅くする・ISOを上げる";
+  CONTROLS.forEach((c,i)=>{$("val"+i).textContent=c.label();});
+  document.querySelectorAll("[data-ctrl]").forEach(b=>{
+    const c=CONTROLS[Number(b.dataset.ctrl)];
+    b.disabled=(Number(b.dataset.dir)<0&&state[c.key]<=0)||(Number(b.dataset.dir)>0&&state[c.key]>=c.max);
+  });
+  $("ndBtn").setAttribute("aria-pressed",String(state.nd));
+  $("ndBtn").disabled=clearedCount()<4&&!state.nd;
+  $("ndBtn").textContent=clearedCount()<4?"ND8フィルター（注文4件で解放）":"ND8フィルター（−3段）";
+  const cleared=clearedCount();
+  $("orders").innerHTML=ORDERS.map(o=>{
+    const locked=cleared<o.unlock,st=state.stars[o.id]||0;
+    return '<button type="button" class="order" data-order="'+o.id+'" aria-pressed="'+(state.order===o.id)+'" '+(locked?"disabled":"")+'>'+
+      '<span class="stars" aria-label="星'+st+'つ">'+"★".repeat(st)+"☆".repeat(3-st)+'</span>'+
+      '<span class="t">'+o.title+'</span><span class="d">'+(locked?("注文"+o.unlock+"件を撮ると解放"):o.desc)+'</span></button>';
+  }).join("");
+  document.querySelectorAll("[data-order]").forEach(b=>b.addEventListener("click",()=>{
+    const o=ORDERS.find(x=>x.id===b.dataset.order);state.order=o.id;state.scene=o.scene;save();render();
+    $("msg").textContent="注文「"+o.title+"」— "+o.desc;
+  }));
+  const to=todayOrder();
+  $("todayLine").textContent="今日の一枚: 「"+to.title+"」"+(state.todayDone===todayStr()?"（撮影済み・連続"+state.streak+"日）":"（まだ）");
+  $("shelf").innerHTML=state.shelf.length?state.shelf.map((x,i)=>{
+    const sc=SCENES.find(y=>y.id===x.scene);
+    return '<div class="shelfitem"><span>'+sc.name+" f/"+APERTURES[x.apI]+" "+shutterLabel(x.shI)+" ISO"+ISOS[x.isoI]+(x.nd?" ND8":"")+'</span>'+
+      '<span><button type="button" data-load="'+i+'">呼び出す</button> <button type="button" data-del="'+i+'" aria-label="棚から消す">消す</button></span></div>';
+  }).join(""):'<p class="empty">まだ空です。気に入った設定を「棚にしまう」で残せます（12件まで）。</p>';
+  document.querySelectorAll("[data-load]").forEach(b=>b.addEventListener("click",()=>{
+    const x=state.shelf[Number(b.dataset.load)];Object.assign(state,{scene:x.scene,apI:x.apI,shI:x.shI,isoI:x.isoI,nd:x.nd});save();render();
+  }));
+  document.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    state.shelf.splice(Number(b.dataset.del),1);save();render();
+  }));
+  $("rankBox").innerHTML="位 <b>"+rank()+"</b><br>注文 "+cleared+"/8件 ・ 星 "+totalStars()+"/24";
+}
+$("ndBtn").addEventListener("click",()=>{state.nd=!state.nd;save();render();});
+$("hintBtn").addEventListener("click",()=>{
+  const o=ORDERS.find(x=>x.id===state.order),dev=deviation();
+  if(state.scene!==o.scene)$("msg").textContent="まず場面を「"+SCENES.find(x=>x.id===o.scene).name+"」に合わせましょう。";
+  else if(!o.check(settings()))$("msg").textContent="手がかり: "+o.need+"。";
+  else if(Math.abs(dev)>0.5)$("msg").textContent="条件は満たしています。あとは明るさを"+Math.abs(dev).toFixed(1)+"段"+(dev>0?"落とす":"上げる")+"だけ。条件を壊さないダイヤルを動かして。";
+  else $("msg").textContent="撮れる状態です。シャッターを切りましょう。星を増やすならずれを0.2段以内に。";
+});
+$("shutterBtn").addEventListener("click",()=>{
+  const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");
+  const o=ORDERS.find(x=>x.id===state.order),dev=deviation(),abs=Math.abs(dev);
+  if(state.scene!==o.scene){$("msg").textContent="この注文の場面は「"+SCENES.find(x=>x.id===o.scene).name+"」です。";return;}
+  if(!o.check(settings())){$("msg").textContent="条件が足りません: "+o.need+"。";return;}
+  if(abs>0.5){$("msg").textContent="露出が"+abs.toFixed(1)+"段ずれています。0.5段以内で撮り直しましょう。";return;}
+  const stars=abs<=0.2?3:2;
+  const prev=state.stars[o.id]||0;
+  state.stars[o.id]=Math.max(prev,stars);
+  let extra="";
+  if(o.id===todayOrder().id&&state.todayDone!==todayStr()){
+    const y=new Date(Date.now()-86400000);
+    const yStr=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+    state.streak=state.lastDay===yStr?state.streak+1:1;state.lastDay=todayStr();state.todayDone=todayStr();
+    extra=" 今日の一枚も撮影済み（連続"+state.streak+"日）。";
+  }
+  const ok=save();
+  $("msg").textContent="撮れました。「"+o.title+"」星"+stars+"つ（ずれ"+dev.toFixed(1)+"段）。"+extra+(ok?"":" ただし保存に失敗しました。");
+  render();
+});
+$("saveBtn").addEventListener("click",()=>{
+  if(state.shelf.length>=12){$("msg").textContent="棚がいっぱいです（12件）。どれか消してからしまってください。";return;}
+  state.shelf.unshift({scene:state.scene,apI:state.apI,shI:state.shI,isoI:state.isoI,nd:state.nd});
+  $("msg").textContent=save()?"棚にしまいました。":"保存に失敗しました。";
+  render();
+});
+let resetArmed=false;
+$("resetBtn").addEventListener("click",e=>{
+  if(!resetArmed){resetArmed=true;e.target.textContent="本当に消す（もう一度押す）";setTimeout(()=>{resetArmed=false;e.target.textContent="記録を消す";},4000);return;}
+  state=sanitize(null);resetArmed=false;e.target.textContent="記録を消す";
+  $("msg").textContent=save()?"記録を消しました。":"消去の保存に失敗しました。";render();
+});
+buildControls();render();
+</script>
+</body>
+</html>
